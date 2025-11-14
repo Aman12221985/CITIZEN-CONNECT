@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Essential Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Storage Permissions -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    
+    <!-- Location Permissions -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    
+    <!-- Camera Permission -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    
+    <!-- Firebase Cloud Messaging -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+
+    <application
+        android:name=".CitizenConnectApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/logo"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CitizenConnect"
+        android:requestLegacyExternalStorage="true">
+        
+        <!-- Google Play Services Configuration -->
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="@integer/google_play_services_version" />
+            
+        <!-- Maps Configuration -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+            
+        <!-- Firebase Cloud Messaging Service -->
+        <service
+            android:name=".network.service.FirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- File Provider for Camera and Image Picker -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        
+        <!-- Splash Activity (Launcher) -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.CitizenConnect.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Main Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Login Activity -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Register Activity -->
+        <activity
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Report Activity -->
+        <activity
+            android:name=".ui.report.ReportActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect"
+            android:windowSoftInputMode="adjustResize" />
+        
+        <!-- My Complaints Activity -->
+        <activity
+            android:name=".ui.complaints.MyComplaintsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Complaint Details Activity -->
+        <activity
+            android:name=".ui.complaints.ComplaintDetailsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Admin Dashboard Activity -->
+        <activity
+            android:name=".admin.AdminDashboardActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Admin Complaint Details Activity -->
+        <activity
+            android:name=".admin.ComplaintDetailsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Officer Dashboard Activity -->
+        <activity
+            android:name=".officer.OfficerDashboardActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Officer Complaint Details Activity -->
+        <activity
+            android:name=".officer.OfficerComplaintDetailsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Add Officer Activity -->
+        <activity
+            android:name=".officer.AddOfficerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Officer Login Activity -->
+        <activity
+            android:name=".officer.OfficerLoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect" />
+        
+        <!-- Chatbot Activity -->
+        <activity
+            android:name=".ui.chatbot.ChatbotActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CitizenConnect"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        
+    </application>
+
+</manifest>

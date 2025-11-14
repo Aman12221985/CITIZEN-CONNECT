@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <group android:checkableBehavior="single">
+        
+        <item
+            android:id="@+id/nav_officer_home"
+            android:icon="@android:drawable/ic_menu_compass"
+            android:title="Dashboard" />
+        
+        <item
+            android:id="@+id/nav_assigned_complaints"
+            android:icon="@android:drawable/ic_menu_view"
+            android:title="Assigned to Me" />
+        
+        <item
+            android:id="@+id/nav_all_complaints"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="All Complaints" />
+        
+    </group>
+    
+    <item android:title="">
+        <menu>
+            <item
+                android:id="@+id/nav_back_to_citizen"
+                android:icon="@android:drawable/ic_menu_revert"
+                android:title="Back to Citizen Portal" />
+            
+            <item
+                android:id="@+id/nav_officer_logout"
+                android:icon="@android:drawable/ic_menu_close_clear_cancel"
+                android:title="Logout" />
+        </menu>
+    </item>
+    
+</menu>

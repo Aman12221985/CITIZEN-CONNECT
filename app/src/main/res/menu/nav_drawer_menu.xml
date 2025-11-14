@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <group android:checkableBehavior="single">
+        
+        <item
+            android:id="@+id/nav_home"
+            android:icon="@android:drawable/ic_menu_compass"
+            android:title="Home" />
+        
+        <item
+            android:id="@+id/nav_submit_complaint"
+            android:icon="@android:drawable/ic_menu_add"
+            android:title="Submit Complaint" />
+        
+        <item
+            android:id="@+id/nav_my_complaints"
+            android:icon="@android:drawable/ic_menu_view"
+            android:title="My Complaints" />
+        
+        <item
+            android:id="@+id/nav_track_status"
+            android:icon="@android:drawable/ic_menu_info_details"
+            android:title="Track Status" />
+        
+    </group>
+    
+    <item android:title="Access">
+        <menu>
+            <item
+                android:id="@+id/nav_admin_dashboard"
+                android:icon="@android:drawable/ic_menu_preferences"
+                android:title="Admin Dashboard"
+                android:visible="false" />
+            
+            <item
+                android:id="@+id/nav_officer_portal"
+                android:icon="@android:drawable/ic_menu_manage"
+                android:title="Officer Portal"
+                android:visible="false" />
+        </menu>
+    </item>
+    
+    <item android:title="">
+        <menu>
+            <item
+                android:id="@+id/nav_logout"
+                android:icon="@android:drawable/ic_menu_close_clear_cancel"
+                android:title="Logout" />
+        </menu>
+    </item>
+    
+</menu>

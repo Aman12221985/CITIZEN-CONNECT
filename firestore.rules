@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== HELPER FUNCTIONS =====
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if user exists in users collection
+    function userExists() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    
+    // Get current user data
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    // Check if user is admin
+    function isAdmin() {
+      return userExists() && getUserData().role == 'admin';
+    }
+    
+    // Check if user is officer
+    function isOfficer() {
+      return userExists() && getUserData().role == 'officer';
+    }
+    
+    // Check if user is citizen
+    function isCitizen() {
+      return userExists() && getUserData().role == 'citizen';
+    }
+    
+    // Check if user owns the resource
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Check if complaint is assigned to current officer
+    function isAssignedOfficer(complaintData) {
+      return isOfficer() && complaintData.assignedTo == request.auth.uid;
+    }
+
+    // ===== USERS COLLECTION =====
+    match /users/{userId} {
+      // Anyone authenticated can read their own profile
+      // Admin can read any profile
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      
+      // New users can create their profile during signup
+      // Must match their auth UID
+      allow create: if isAuthenticated() && 
+                       request.auth.uid == userId;
+      
+      // Users can update their own profile
+      // Admin can update any profile
+      // Cannot change role (except admin)
+      allow update: if isAuthenticated() && (
+        (isOwner(userId) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))) ||
+        isAdmin()
+      );
+      
+      // Only admin can delete users
+      allow delete: if isAdmin();
+    }
+
+    // ===== COMPLAINTS COLLECTION =====
+    match /complaints/{complaintId} {
+      // Citizens can read their own complaints
+      // Officers can read complaints (officers are not in Firebase Auth)
+      // Admin can read all complaints
+      allow read: if isAuthenticated();
+      
+      // List/query all complaints (for admin and officers)
+      allow list: if isAuthenticated();
+      
+      // Citizens can create complaints
+      // Must set userId to their own ID
+      allow create: if isAuthenticated() && 
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.keys().hasAll(['title', 'description', 'category', 'status', 'priority', 'userId', 'createdAt']);
+      
+      // Admin can update any complaint
+      // Officers can update complaints assigned to them (officers authenticated separately)
+      // Citizens can update their own pending complaints only
+      // Allow anyone authenticated to update (officer verification done at app level)
+      allow update: if isAuthenticated();
+      
+      // Only admin can delete complaints
+      allow delete: if isAdmin();
+    }
+
+    // ===== WARDS COLLECTION =====
+    match /wards/{wardId} {
+      // Everyone authenticated can read wards
+      allow read: if isAuthenticated();
+      
+      // Only admin can create, update, delete wards
+      allow write: if isAdmin();
+    }
+
+    // ===== OFFICERS COLLECTION =====
+    match /officers/{officerId} {
+      // Admins can create, read, update, delete officers
+      allow create: if isAdmin();
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+      
+      // Allow public read for individual officer documents (for login validation)
+      // This allows the app to validate officer credentials without Firebase Auth
+      allow get: if true;
+      
+      // Allow authenticated users to query officers by email (to check if they are officers)
+      // This is needed for showing/hiding the Officer Portal menu
+      allow list: if isAuthenticated();
+    }
+
+    // ===== NOTIFICATIONS COLLECTION =====
+    match /notifications/{notificationId} {
+      // Users can read their own notifications
+      // Admin can read all notifications
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      
+      // System/Admin can create notifications
+      allow create: if isAuthenticated() && (
+        isAdmin() ||
+        request.resource.data.userId == request.auth.uid
+      );
+      
+      // Users can update their own notifications (mark as read)
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      
+      // Admin can delete any notification
+      // Users can delete their own notifications
+      allow delete: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // ===== COMMENTS COLLECTION (nested under complaints) =====
+    match /complaints/{complaintId}/comments/{commentId} {
+      // Anyone who can read the complaint can read comments
+      allow read: if isAuthenticated();
+      
+      // Anyone authenticated can add comments (officer verification done at app level)
+      allow create: if isAuthenticated();
+      
+      // Only comment author or admin can update/delete
+      allow update, delete: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // ===== ADMIN LOGS COLLECTION =====
+    match /admin_logs/{logId} {
+      // Only admin can read logs
+      allow read: if isAdmin();
+      
+      // Only admin can create logs
+      allow create: if isAdmin();
+      
+      // Logs cannot be updated or deleted (audit trail)
+      allow update, delete: if false;
+    }
+
+    // ===== USER REPORTS COLLECTION =====
+    match /user_reports/{reportId} {
+      // Admin can read all reports
+      // Users can read reports they created or reports about them
+      allow read: if isAuthenticated() && (
+        isAdmin() ||
+        resource.data.reporterId == request.auth.uid ||
+        resource.data.reportedUserId == request.auth.uid
+      );
+      
+      // Any authenticated user can create a report
+      allow create: if isAuthenticated() && 
+                       request.resource.data.reporterId == request.auth.uid;
+      
+      // Only admin can update report status
+      allow update: if isAdmin();
+      
+      // Only admin can delete reports
+      allow delete: if isAdmin();
+    }
+
+    // ===== CATEGORIES COLLECTION =====
+    match /categories/{categoryId} {
+      // Everyone authenticated can read categories
+      allow read: if isAuthenticated();
+      
+      // Only admin can manage categories
+      allow write: if isAdmin();
+    }
+
+    // ===== APP SETTINGS COLLECTION =====
+    match /settings/{settingId} {
+      // Everyone authenticated can read settings
+      allow read: if isAuthenticated();
+      
+      // Only admin can modify settings
+      allow write: if isAdmin();
+    }
+
+    // ===== STATISTICS COLLECTION =====
+    match /statistics/{statId} {
+      // Admin and officers can read statistics
+      allow read: if isAuthenticated() && (isAdmin() || isOfficer());
+      
+      // Only admin can write statistics
+      allow write: if isAdmin();
+    }
+
+    // ===== DEFAULT DENY =====
+    // Deny access to any other collections not explicitly defined
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

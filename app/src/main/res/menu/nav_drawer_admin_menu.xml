@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_admin_dashboard"
+            android:icon="@android:drawable/ic_menu_manage"
+            android:title="Dashboard" />
+        <item
+            android:id="@+id/nav_add_officer"
+            android:icon="@android:drawable/ic_menu_add"
+            android:title="Add Officer" />
+    </group>
+
+    <group android:id="@+id/group_navigation">
+        <item
+            android:id="@+id/nav_back_to_citizen"
+            android:icon="@android:drawable/ic_menu_revert"
+            android:title="Back to Citizen Portal" />
+    </group>
+
+    <group android:id="@+id/group_logout">
+        <item
+            android:id="@+id/nav_admin_logout"
+            android:icon="@android:drawable/ic_menu_close_clear_cancel"
+            android:title="Logout" />
+    </group>
+</menu>

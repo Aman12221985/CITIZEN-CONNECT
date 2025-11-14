@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function isOfficer() {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'officer';
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // Complaints collection
+    match /complaints/{complaintId} {
+      // Anyone can read (for public dashboard)
+      allow read: if true;
+      
+      // Only signed-in citizens can create complaints
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      
+      // Users can update their own complaints
+      // Officers can update complaints assigned to them
+      // Admins can update any complaint
+      allow update: if isOwner(resource.data.userId) || 
+                       isAdmin() || 
+                       (isOfficer() && resource.data.assignedTo == request.auth.uid);
+      
+      // Only admins can delete complaints
+      allow delete: if isAdmin();
+    }
+    
+    // Officers collection - NEW
+    match /officers/{officerId} {
+      // Admins can create, read, update officers
+      allow create: if isAdmin();
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+      
+      // Officers can read their own document (for login validation)
+      // Note: This uses document ID matching, not auth.uid
+      allow get: if true; // Allow public read for officer login validation
+    }
+    
+    // Wards collection
+    match /wards/{wardId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isAdmin() || isOfficer();
+      allow update: if isOwner(resource.data.userId);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+    
+    // Comments collection (sub-collection under complaints)
+    match /complaints/{complaintId}/comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if isOwner(resource.data.userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // Admin logs collection
+    match /admin_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || isOfficer();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
